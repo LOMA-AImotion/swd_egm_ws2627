@@ -15,9 +15,14 @@ import tkinter.messagebox as message_box
 from functools import partial
 
 def initialize_quiz_interface(__file__, quiz_data: list[tuple[str, list[str], int]]) -> None:
+    current_question = 0
+
     def evaluate_answer(answer: int) -> None:
-        if answer == 2:
+        nonlocal current_question
+        if answer == quiz_data[current_question][2]:
             message_box.showinfo("Answer", "Correct!")
+            current_question = (current_question + 1) % len(quiz_data)
+            display_question()
         else:
             message_box.showerror("Answer", "Incorrect!")
 
@@ -34,23 +39,34 @@ def initialize_quiz_interface(__file__, quiz_data: list[tuple[str, list[str], in
     logo_label.grid(row=0, column=0, columnspan=2)
 
     # Create a label for the question
-    question_label = tkinter.Label(root, text="What is the capital of France?")
+    question_label = tkinter.Label(root)
     question_label.grid(row=1, column=0, columnspan=2)
 
     # Create buttons for the answers
-    button1 = tkinter.Button(root, text="Berlin", command=partial(evaluate_answer, 0))
+    button1 = tkinter.Button(root, command=partial(evaluate_answer, 0))
     button1.grid(row=2, column=0)
 
-    button2 = tkinter.Button(root, text="Madrid", command=partial(evaluate_answer, 1))
+    button2 = tkinter.Button(root, command=partial(evaluate_answer, 1))
     button2.grid(row=2, column=1)
 
-    button3 = tkinter.Button(root, text="Paris", command=partial(evaluate_answer, 2))
+    button3 = tkinter.Button(root, command=partial(evaluate_answer, 2))
     button3.grid(row=3, column=0)
 
-    button4 = tkinter.Button(root, text="Rome", command=partial(evaluate_answer, 3))
+    button4 = tkinter.Button(root, command=partial(evaluate_answer, 3))
     button4.grid(row=3, column=1)
+
+    answer_buttons = [button1, button2, button3, button4]
+
+    def display_question() -> None:
+        question, answers, _ = quiz_data[current_question]
+        question_label.config(text=question)
+        for button, answer_text in zip(answer_buttons, answers):
+            button.config(text=answer_text)
+
+    display_question()
 
     root.mainloop()
 
 if __name__ == "__main__":
-    initialize_quiz_interface(__file__)
+    # initialize the quiz interface with a mockup example
+    initialize_quiz_interface(__file__, [("What is the capital of France?", ["Berlin", "Madrid", "Paris", "Rome"], 2)])
